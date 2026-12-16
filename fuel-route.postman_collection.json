@@ -1,0 +1,8 @@
+{"info":{"name":"Fuel Route Planner","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+"item":[
+{"name":"LA -> NYC (JSON)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"http://localhost:8888/api/route/","body":{"mode":"raw","raw":"{\n  \"start\": \"Los Angeles, CA\",\n  \"finish\": \"New York, NY\"\n}"}}},
+{"name":"Seattle -> Miami (lat/lon)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"http://localhost:8888/api/route/","body":{"mode":"raw","raw":"{\n  \"start\": \"47.6062,-122.3321\",\n  \"finish\": {\"lat\": 25.7617, \"lon\": -80.1918}\n}"}}},
+{"name":"Short trip (no stops)","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"http://localhost:8888/api/route/","body":{"mode":"raw","raw":"{\n  \"start\": \"Dallas, TX\",\n  \"finish\": \"Austin, TX\"\n}"}}},
+{"name":"Map view (open in browser)","request":{"method":"GET","url":{"raw":"http://localhost:8888/api/route/?start=Chicago, IL&finish=Denver, CO&view=map","host":["localhost"],"port":"8888","path":["api","route",""],"query":[{"key":"start","value":"Chicago, IL"},{"key":"finish","value":"Denver, CO"},{"key":"view","value":"map"}]}}},
+{"name":"Error: outside USA","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"url":"http://localhost:8888/api/route/","body":{"mode":"raw","raw":"{\"start\":\"51.5,-0.12\",\"finish\":\"New York, NY\"}"}}}
+]}

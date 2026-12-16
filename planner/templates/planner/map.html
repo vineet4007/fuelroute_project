@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Fuel route</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>html,body{height:100%;margin:0;font-family:system-ui,sans-serif}#map{height:100%}
+.panel{position:absolute;z-index:1000;top:10px;right:10px;background:#fff;padding:10px 14px;border-radius:8px;
+box-shadow:0 2px 8px #0003;max-width:320px;font-size:13px}.panel h3{margin:0 0 6px}</style></head>
+<body><div id="map"></div>
+<div class="panel"><h3>${{ summary.total_fuel_cost_usd }} fuel &middot; {{ summary.distance_miles }} mi</h3>
+{{ summary.fuel_stops }} stop(s), {{ summary.total_gallons }} gal total<br>Station pins are approximate city/ZIP locations.<br>{{ summary.route_verification }}</div>
+{{ geojson|json_script:"geo" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const g = JSON.parse(document.getElementById('geo').textContent);
+const map = L.map('map'); L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,referrerPolicy:'strict-origin-when-cross-origin',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'}).addTo(map);
+const layer = L.geoJSON(g,{
+  style: f => ({color:'#2563eb',weight:4}),
+  pointToLayer:(f,ll)=>{const k=f.properties.kind;
+    return L.circleMarker(ll,{radius:k==='fuel_stop'?9:7,color:'#fff',weight:2,fillOpacity:1,
+      fillColor:k==='start'?'#16a34a':k==='finish'?'#dc2626':'#f59e0b'});},
+  onEachFeature:(f,l)=>{const p=f.properties;
+    if(p.kind==='fuel_stop') l.bindPopup(`<b>#${p.order} ${escapeHtml(p.name)}</b><br>${escapeHtml(p.city)}, ${escapeHtml(p.state)}<br>$${p.price_per_gallon}/gal &middot; ${p.gallons_purchased} gal = $${p.cost}<br>mile ${p.miles_from_start}`);
+    else if(p.label) l.bindPopup(escapeHtml(p.kind+': '+p.label));}
+}).addTo(map);
+map.fitBounds(layer.getBounds().pad(0.05));
+</script></body></html>
